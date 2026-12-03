@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jelliibean API test</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; margin: 24px; color: #222; }
+  button { background: #f08c00; color: #fff; border: 0; border-radius: 8px;
+           padding: 14px 22px; font-size: 17px; font-weight: bold; cursor: pointer; }
+  button:disabled { background: #ccc; cursor: default; }
+  #status { font-weight: bold; margin: 16px 0 8px; }
+  #output { white-space: pre-wrap; word-break: break-word; background: #f4f4f4;
+            border: 1px solid #ccc; border-radius: 6px; padding: 12px;
+            font-size: 14px; min-height: 60px; }
+  .muted { color: #666; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Jelliibean API test</h1>
+<p class="muted">Posts <code>{"action":"ping"}</code> to the Jelliibean Apps Script web app
+and prints the HTTP status plus the raw response. This proves the
+GitHub Pages page can reach the script as a JSON API from a browser
+that is signed in to Google.</p>
+<button id="runBtn" type="button">Run ping test</button>
+<div id="status"></div>
+<pre id="output">Not run yet.</pre>
+<script>
+var API_URL = "https://script.google.com/macros/s/AKfycbx8invhFqPX4GMoF7I1JQmm9MyqgpCHzRwmanBP_lkaD6I3t4D664B8Kj1jxQmAwgoM/exec";
+document.getElementById("runBtn").addEventListener("click", function () {
+  var btn = document.getElementById("runBtn");
+  var status = document.getElementById("status");
+  var out = document.getElementById("output");
+  btn.disabled = true;
+  status.textContent = "Sending...";
+  out.textContent = "";
+  // Content-Type: text/plain keeps this a "simple" request: no CORS
+  // preflight, which Apps Script does not answer. The script parses the
+  // body as JSON whatever the content type says.
+  fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify({ action: "ping" })
+  }).then(function (res) {
+    status.textContent = "HTTP " + res.status + " " + res.statusText;
+    return res.text();
+  }).then(function (text) {
+    out.textContent = text;
+    btn.disabled = false;
+  }).catch(function (err) {
+    status.textContent = "Fetch failed";
+    out.textContent = String(err && err.message ? err.message : err);
+    btn.disabled = false;
+  });
+});
+</script>
+</body>
+</html>
